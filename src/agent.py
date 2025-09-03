@@ -16,7 +16,7 @@ from livekit.agents import (
     metrics,
 )
 from livekit.agents.llm import function_tool
-from livekit.plugins import cartesia, deepgram, noise_cancellation, openai, silero
+from livekit.plugins import cartesia, deepgram, noise_cancellation, openai, silero 
 from livekit.plugins.turn_detector.multilingual import MultilingualModel
 
 logger = logging.getLogger("agent")
@@ -50,7 +50,9 @@ class Assistant(Agent):
 
 
 def prewarm(proc: JobProcess):
-    proc.userdata["vad"] = silero.VAD.load()
+    # Temporarily disable VAD to avoid timeout
+    # proc.userdata["vad"] = silero.VAD.load()
+    pass
 
 
 async def entrypoint(ctx: JobContext):
@@ -61,14 +63,14 @@ async def entrypoint(ctx: JobContext):
 
     
     session = AgentSession(
-        llm=openai.LLM(model="gpt-4o-mini"),
+        llm=openai.LLM(model="gpt-4o"),
         
         stt=deepgram.STT(model="nova-3", language="multi"),
        
         tts=cartesia.TTS(voice="6f84f4b8-58a2-430c-8c79-688dad597532"),
        
         turn_detection=MultilingualModel(),
-        vad=ctx.proc.userdata["vad"],
+        # vad=ctx.proc.userdata["vad"],
        
         preemptive_generation=True,
     )
@@ -114,4 +116,4 @@ async def entrypoint(ctx: JobContext):
 
 
 if __name__ == "__main__":
-    cli.run_app(WorkerOptions(entrypoint_fnc=entrypoint, prewarm_fnc=prewarm))
+    cli.run_app(WorkerOptions(entrypoint_fnc=entrypoint))
